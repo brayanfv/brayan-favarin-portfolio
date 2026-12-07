@@ -13,6 +13,9 @@
   padronizados, estudos de caso dinâmicos e galeria.
 - [x] Professional Management System atualizado como case full stack com
   capturas reais.
+- [x] O proprietário confirmou que os nomes e as datas de nascimento nas
+  capturas do Professional Management System são fictícios e foram usados
+  para testar o sistema.
 - [x] Estudos de caso do Professional Management System, Finora e Portfólio
   Profissional em português e inglês.
 - [x] Capa e galeria do Portfólio Profissional com capturas reais. A arte Open
@@ -34,8 +37,6 @@
 
 ## Próximos passos antes do deploy
 
-- [ ] Antes de enviar a branch ao remoto ou publicar, confirmar com o proprietário
-  a origem dos dados exibidos em duas capturas do Professional Management System.
 - [ ] Conferir se NEXT_PUBLIC_SITE_URL usa o domínio oficial na hospedagem.
 - [ ] Configurar RESEND_API_KEY, CONTACT_TO_EMAIL e CONTACT_FROM_EMAIL na
   plataforma de hospedagem.
