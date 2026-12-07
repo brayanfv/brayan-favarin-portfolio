@@ -4,21 +4,22 @@ Portfólio profissional de Brayan Favarin, Desenvolvedor Full Stack. A aplicaç�
 apresenta trajetória, tecnologias, experiências e estudos de caso em uma
 interface dark editorial, responsiva e orientada a dados.
 
-> Status: projeto pronto para execução local e validação de produção. O deploy
-> depende da URL HTTPS definitiva, das variáveis do Resend e de proteção contra
-> abuso no formulário.
+> Uma versão bilíngue está disponível no [portfólio público](https://brayanfavarin.dev/).
+> O código e o conteúdo seguem em evolução neste repositório.
 
 ## Destaques
 
 - Homepage com Hero, Sobre, Projetos, Experiência, Tecnologias e Contato.
 - Estudos de caso gerados dinamicamente a partir dos dicionários em `src/i18n/`.
-- Professional Management System como case principal, com frontend, backend,
+- Finora como principal estudo de caso, com Laravel, React, PostgreSQL, Redis,
+  automações financeiras e capturas reais.
+- Professional Management System com frontend Next.js, backend Spring Boot,
   autenticação JWT, PostgreSQL, Docker e capturas reais.
-- Finora como estudo de caso full stack de gestão financeira, com Laravel,
-  React, PostgreSQL, Redis, processamento assíncrono e capturas reais.
+- Estudo de caso do Portfólio Profissional, com localização por chaves estáveis
+  e validação automatizada no GitHub Actions.
 - Formulário de contato acessível com validação compartilhada, honeypot,
   Cloudflare Turnstile validado no servidor e envio server-side por Resend.
-- Currículo público disponível por configuração central.
+- Foto profissional no Hero e currículos atualizados em PDF para português e inglês.
 - SEO com metadata, canonical, Open Graph, Twitter Card, sitemap, robots e
   ícone do App Router.
 - Acessibilidade com skip link, foco visível, navegação por teclado e suporte a
@@ -28,11 +29,10 @@ interface dark editorial, responsiva e orientada a dados.
 
 ## Projeto em destaque
 
-![Dashboard do Professional Management System](public/images/projects/professional-management-system/dashboard.png)
+![Dashboard do Finora](public/images/projects/finora/dashboardFinora.png)
 
-As capturas do Professional Management System ficam em
-`public/images/projects/professional-management-system/` e são usadas pelo
-card, Hero e galeria do estudo de caso.
+As capturas do Finora ficam em
+`public/images/projects/finora/` e ilustram o card, a capa e a galeria do estudo de caso.
 
 ## Stack
 
@@ -89,12 +89,14 @@ card, Hero e galeria do estudo de caso.
 | --- | --- |
 | `npm run dev` | Inicia o servidor de desenvolvimento. |
 | `npm run lint` | Executa o ESLint. |
+| `npm run check:i18n` | Verifica a correspondência dos registros e traduções PT-BR e EN. |
 | `npx tsc --noEmit` | Verifica os tipos sem gerar JavaScript. |
 | `npm run build` | Gera o build otimizado de produção. |
 | `npm run start` | Serve localmente um build já gerado. |
 
 O projeto ainda não possui suíte de testes automatizados. O workflow de
-qualidade do GitHub executa lint, tipos e build a cada push e pull request.
+qualidade do GitHub executa lint, tipos, validação de internacionalização e
+build em pull requests e pushes para `main`.
 
 ## Variáveis de ambiente
 
@@ -167,7 +169,7 @@ public/
 ├── documents/                         # Currículo público
 └── images/
     ├── og/                            # Arte Open Graph
-    ├── profile/                       # Foto futura, quando habilitada
+    ├── profile/                       # Foto profissional do Hero
     └── projects/                      # Capturas dos projetos
 src/
 ├── app/                               # Rotas, metadata, sitemap e robots
@@ -215,9 +217,11 @@ fica em `src/i18n/`, preservando os mesmos componentes para ambas as versões.
 Cards, metadata, navegação entre projetos, rotas estáticas e sitemap derivam do
 conteúdo localizado dos projetos. Não duplique slugs entre os idiomas.
 
-O Professional Management System e o Finora já usam capturas reais. O case do
-Portfólio Pessoal usa temporariamente a arte Open Graph; substitua-a por
-capturas reais quando elas estiverem disponíveis.
+A ordem dos estudos de caso é Finora, Professional Management System e
+Portfólio Profissional. O próprio portfólio usa capturas reais da interface em
+`public/images/projects/portfolio-pessoal/`. A arte Open Graph continua
+reservada ao compartilhamento social. As galerias abrem a imagem original
+em uma nova aba.
 
 ### Currículo
 
@@ -231,15 +235,15 @@ O currículo em inglês está disponível em
 `public/documents/brayan-favarin-cv-en.pdf`, configurado em
 `siteConfig.resume.en.path` e habilitado por `siteConfig.resume.en.enabled`.
 
-O botão **Baixar currículo** é exibido no Hero somente com a flag ativada.
+O Hero oferece o PDF correspondente ao idioma selecionado. Os dois currículos
+atualizados são arquivos estáticos nas URLs acima.
 
 ## Preparação para deploy na Vercel
 
-Nenhum deploy é executado por este repositório. Antes do primeiro deploy:
+O workflow do repositório valida o build. Para preparar uma publicação na Vercel:
 
 1. Confirme URLs públicas de GitHub, LinkedIn e e-mail em `src/config/site.ts`.
-2. Defina `NEXT_PUBLIC_SITE_URL` com a origem HTTPS definitiva, sem caminho e
-   sem barra final.
+2. Defina `NEXT_PUBLIC_SITE_URL=https://brayanfavarin.dev` no ambiente de produção.
 3. Configure `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`,
    `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` nas variáveis de
    ambiente da Vercel.

@@ -9,7 +9,7 @@ interface SiteConfig {
   creator: string;
   name: string;
   openGraphImage: { url: string };
-  photo: { alt: string; enabled: boolean; src: string };
+  photo: { alt: Record<Locale, string>; enabled: boolean; src: string };
   publisher: string;
   resume: Record<Locale, { enabled: boolean; path: string }>;
   social: { github: string; linkedin: string };
@@ -39,9 +39,12 @@ export const siteConfig: SiteConfig = {
   publisher: "Brayan Favarin",
   openGraphImage: { url: "/images/og/portfolio-brayan-favarin.png" },
   photo: {
-    enabled: false,
-    src: "/images/profile/brayan-favarin.jpg",
-    alt: "Professional portrait of Brayan Favarin",
+    enabled: true,
+    src: "/images/profile/brayan-favarin.jpeg",
+    alt: {
+      "pt-BR": "Foto profissional de Brayan Miguel Favarin",
+      en: "Professional portrait of Brayan Miguel Favarin",
+    },
   },
   social: {
     github: "https://github.com/brayanfv",

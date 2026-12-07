@@ -4,6 +4,7 @@ import type { ProjectStatus as ProjectStatusValue } from "@/types/project";
 
 const statusStyles: Record<ProjectStatusValue, string> = {
   completed: "border-success/25 bg-success/5 text-success",
+  published: "border-success/25 bg-success/5 text-success",
   "in-development": "border-primary/30 bg-primary/5 text-primary-light",
   "in-evolution": "border-primary/25 bg-primary/5 text-primary-light",
   planned: "border-border bg-background-secondary text-foreground-secondary",

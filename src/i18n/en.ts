@@ -1,17 +1,76 @@
-import { ptBrContent } from "@/i18n/pt-br";
+import { ptBrContent } from "./pt-br";
 import type { LocaleContent } from "@/i18n/types";
+import type { Experience } from "@/types/experience";
+import type { Project, ProjectGalleryItem } from "@/types/project";
+import type { Technology, TechnologyGroup } from "@/types/technology";
 
-const [professionalManagement, finora, personalPortfolio] =
-  ptBrContent.projects.items;
-const [mohawkExperience, simplesDentalExperience] = ptBrContent.experiences.items;
-const [backend, frontend, database, tools, practices] = ptBrContent.technologies.groups;
+type GalleryTranslation = Pick<ProjectGalleryItem, "alt" | "title" | "description" | "objective">;
+type ProjectTranslation = Pick<Project,
+  | "title" | "subtitle" | "description" | "shortDescription" | "category" | "roleSummary"
+  | "imageAlt" | "openGraphImage" | "overview" | "demonstrates" | "roles" | "features" | "architecture"
+  | "stack" | "decisions" | "learnings" | "result"
+> & { gallery: Record<string, GalleryTranslation> };
+type ExperienceTranslation = Pick<Experience, "role" | "period" | "description" | "competencies">;
+type TechnologyTranslation = Partial<Pick<Technology, "name" | "description">>;
+type TechnologyGroupTranslation = {
+  label: string;
+  items: Record<string, TechnologyTranslation>;
+};
+
+function localizeItems<Item, Translation>(
+  scope: string,
+  items: readonly Item[],
+  getKey: (item: Item) => string,
+  translations: Readonly<Record<string, Translation>>,
+  merge: (item: Item, translation: Translation) => Item,
+): Item[] {
+  const remainingKeys = new Set(Object.keys(translations));
+  const localized = items.map((item) => {
+    const key = getKey(item);
+    if (!Object.hasOwn(translations, key)) {
+      throw new Error(scope + ": missing English translation for " + key);
+    }
+    if (!remainingKeys.delete(key)) {
+      throw new Error(scope + ": duplicate identifier " + key);
+    }
+    return merge(item, translations[key]);
+  });
+
+  if (remainingKeys.size > 0) {
+    throw new Error(scope + ": unknown English translation keys " + [...remainingKeys].join(", "));
+  }
+
+  return localized;
+}
+
+function localizeProjects(
+  translations: Record<(typeof ptBrContent.projects.items)[number]["slug"], ProjectTranslation>,
+): Project[] {
+  return localizeItems<Project, ProjectTranslation>(
+    "Projects",
+    ptBrContent.projects.items,
+    (project) => project.slug,
+    translations,
+    (project, { gallery, ...copy }) => ({
+      ...project,
+      ...copy,
+      gallery: localizeItems<ProjectGalleryItem, GalleryTranslation>(
+        "Gallery for " + project.slug,
+        project.gallery,
+        (image) => image.id,
+        gallery,
+        (image, imageCopy) => ({ ...image, ...imageCopy }),
+      ),
+    }),
+  );
+}
 
 export const enContent = {
   locale: "en",
   metadata: {
-    title: "Brayan Favarin | Full Stack Developer",
+    title: "Brayan Miguel Favarin | Full Stack Developer",
     description:
-      "Brayan Favarin's portfolio — a Full Stack Developer experienced in Java, Spring Boot, Angular, TypeScript, and modern application development.",
+      "Brayan Miguel Favarin, Full Stack Developer and Computer Science student at UNESC, with experience in enterprise applications and API integration.",
     keywords: [
       "Brayan Favarin",
       "Full Stack Developer",
@@ -35,13 +94,13 @@ export const enContent = {
     ...ptBrContent.personal,
     role: "Full Stack Developer",
     location: "Criciúma, Santa Catarina, Brazil",
-    education: "Computer Science — UNESC",
+    education: "Computer Science — UNESC (in progress)",
     area: "Full Stack Development",
-    focus: "Java, Spring Boot, Angular, and PostgreSQL",
+    focus: "Java, Spring Boot, PHP, Laravel, Angular, React, TypeScript, and Docker",
     availability: "Open to opportunities",
     hero: {
       proposal:
-        "Specialized in building complete, well-structured applications that are ready for production.",
+        "Computer Science student at UNESC with hands-on experience building enterprise applications and integrating APIs.",
       dynamicMessages: [
         "Planning solutions.",
         "Designing architecture.",
@@ -59,17 +118,18 @@ export const enContent = {
       eyebrow: "01 / About",
       title: "Development beyond code.",
       paragraphs: [
-        "I work as a Full Stack Developer, building complete applications with Java, Spring Boot, Angular, and relational databases to turn business needs into reliable, well-structured solutions.",
-        "Through real-world projects, I contribute to REST APIs, frontend-backend integration, architectural decisions, business rules, and the continuous evolution of features in collaborative environments.",
-        "I enjoy understanding the problem before writing code and making decisions that value organization, architecture, quality, and simplicity. Continuous learning is part of both my work and professional growth.",
+        "I am a full stack developer and a Computer Science student at Universidade do Extremo Sul Catarinense (UNESC). I have hands-on experience developing enterprise software through UNESC Labs projects.",
+        "My experience includes frontend and backend development, implementing business rules, integrating APIs, and working with databases and application infrastructure.",
+        "I currently contribute to the Cooperja project, developing and maintaining web applications, taking part in application architecture work, and troubleshooting containerized environments.",
+        "I work with Java, Spring Boot, PHP, Laravel, Angular, React, TypeScript, and Docker to build well-structured, secure, and maintainable applications.",
       ],
     },
   },
   quickFacts: [
     { label: "Location", value: "Criciúma, Santa Catarina, Brazil" },
-    { label: "Education", value: "Computer Science — UNESC" },
-    { label: "Specialization", value: "Full Stack Development" },
-    { label: "Core stack", value: "Java, Spring Boot, Angular, and PostgreSQL" },
+    { label: "Education", value: "Computer Science — UNESC (in progress)" },
+    { label: "Area of work", value: "Full Stack Development" },
+    { label: "Core stack", value: "Java, Spring Boot, PHP, Laravel, Angular, React, TypeScript, and Docker" },
   ],
   projects: {
     section: {
@@ -78,94 +138,14 @@ export const enContent = {
       description:
         "A selection of applications built to apply architecture, business rules, modern interfaces, system integration, and sound development practices.",
     },
-    items: [
-      {
-        ...professionalManagement,
-        subtitle: "Full stack system for managing professionals and contacts",
+    items: localizeProjects({
+      finora: {
+        title: "Finora",
+        subtitle: "Financial management with workflow automation",
         description:
-          "A full stack system for managing professionals and contacts, combining a Next.js interface, Spring Boot backend, authentication, persistence, and a production-ready environment.",
+          "A full stack application for managing accounts payable and receivable, tracking due dates, and recording settlements. It summarizes financial indicators by period and uses queues for reminders and period closing, with CSV reports sent by email.",
         shortDescription:
-          "A full stack professional management system with frontend, backend, JWT authentication, PostgreSQL persistence, and a Docker environment prepared for production.",
-        category: "Full stack system",
-        roleSummary: "Full stack architecture and development",
-        imageAlt:
-          "Professional Management System dashboard with an overview of the application",
-        overview: {
-          description:
-            "Professional Management System is a full stack application that organizes professional and contact registration and lookup through an integrated frontend, backend, and database experience.",
-          objective:
-            "Build a reliable flow for creating, finding, updating, and deleting records without duplication or inconsistent data.",
-          context:
-            "The project was developed as a complete organizational system, bringing together authentication, business rules, persistence, backend documentation, and an operation-focused interface.",
-        },
-        demonstrates: [
-          { title: "Full stack architecture", description: "A clear separation between interface, business rules, and persistence keeps the solution cohesive and easy to evolve." },
-          { title: "Protected authentication", description: "A JWT-based access flow restricts the administrative area to authorized users." },
-          { title: "Domain modeling", description: "Professionals and contacts are organized with well-defined relationships, validations, and business rules." },
-          { title: "Docker environment", description: "A containerized setup makes system execution more reproducible across environments." },
-          { title: "Quality and CI/CD", description: "Documented contracts, validations, and a structure ready to expand automated testing and continuous integration." },
-          { title: "Production readiness", description: "Layered organization and separate configuration support maintenance, delivery, and continuous evolution." },
-        ],
-        roles: [
-          { title: "Solution architecture", description: "Defined the integration between frontend, backend, database, and the responsibility boundaries of each layer." },
-          { title: "Interface development", description: "Built authentication, dashboard, listing, and registration screens with clear user flows." },
-          { title: "Backend and business rules", description: "Implemented endpoints, validations, DTOs, and consistent application responses." },
-          { title: "Persistence and documentation", description: "Modeled relational data in PostgreSQL and organized the API for documentation and ongoing maintenance." },
-        ],
-        features: [
-          { title: "User authentication", description: "Credential and JWT-protected access for the system's internal flows." },
-          { title: "Operational dashboard", description: "An initial overview that guides navigation and brings together important system information." },
-          { title: "Professional management", description: "List, search, create, update, and delete professional records." },
-          { title: "Contact management", description: "Professional-contact relationships keep information organized." },
-          { title: "Validation and consistent responses", description: "API rules reduce invalid data and make integration more predictable." },
-          { title: "Endpoint documentation", description: "A foundation for consulting and testing the resources exposed by the REST API." },
-        ],
-        gallery: [
-          { ...professionalManagement.gallery[0], alt: "Professional Management System login screen", title: "Login", description: "A credential-based access flow into the system's administrative area.", objective: "Demonstrates authentication and protected access before navigating internal resources." },
-          { ...professionalManagement.gallery[1], alt: "Professional Management System dashboard", title: "Dashboard", description: "A consolidated view of totals, professional status, departments, roles, and recent records.", objective: "Demonstrates how organizational indicators are grouped to support an initial view of operations." },
-          { ...professionalManagement.gallery[2], alt: "Professional list in the Professional Management System", title: "Professional list", description: "A table with search, filters for status, department, and role, ordering, and pagination.", objective: "Demonstrates scalable professional management for easier lookup, location, and status tracking." },
-          { ...professionalManagement.gallery[3], alt: "Professional creation screen in the Professional Management System", title: "Create professional", description: "A form organized around personal data and organizational placement to register a new professional.", objective: "Demonstrates a clear creation flow that guides input and applies domain validation rules." },
-        ],
-        architecture: {
-          layers: [
-            { name: "Next.js", description: "The system's interface, navigation, and user experience." },
-            { name: "Spring Boot", description: "REST API, business rules, authentication, and data access." },
-            { name: "PostgreSQL", description: "Relational persistence for professionals, contacts, and application data." },
-          ],
-          supportingItems: ["JWT", "Docker", "CI/CD", "Testing", "Deployment"],
-        },
-        stack: [
-          { category: "frontend", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
-          { category: "backend", technologies: ["Java", "Spring Boot", "Spring Data JPA", "REST API"] },
-          { category: "database", technologies: ["PostgreSQL"] },
-          { category: "infrastructure", technologies: ["Docker", "Docker Compose", "JWT", "Deployment preparation"] },
-          { category: "quality", technologies: ["Swagger / OpenAPI", "Validation", "Error handling", "Testing preparation"] },
-        ],
-        decisions: [
-          { title: "Clear layers", description: "Separation between controller, service, repository, entities, and DTOs keeps responsibilities clear." },
-          { title: "DTOs at API boundaries", description: "Transfer objects prevent coupling between the persistence model and public contracts." },
-          { title: "JWT-based authentication", description: "Tokens protect internal flows without exposing sensitive data in the interface." },
-          { title: "Reproducible environment", description: "Docker provides a more predictable local setup and supports future deployment evolution." },
-        ],
-        learnings: [
-          "Integrating frontend, backend, and database into a single application.",
-          "Modeling entity relationships and organizing business rules.",
-          "Building REST APIs with clearer contracts, validation, and error handling.",
-          "Planning a solution ready for documentation, testing, and continuous delivery.",
-        ],
-        result: {
-          description:
-            "The result is a complete full stack system for professional management, with frontend, backend, authentication, persistence, and a Docker environment ready for maintenance and production.",
-          highlights: ["Frontend integrated with the backend", "Relational persistence with PostgreSQL", "Authentication and data management flows", "Docker environment ready for evolution and production"],
-        },
-      },
-      {
-        ...finora,
-        subtitle: "Full stack financial management system",
-        description:
-          "A financial management platform for accounts payable and receivable, contacts, and operational indicators, with asynchronous processing, automation, and a Docker-based environment.",
-        shortDescription:
-          "A full stack financial management system built with Laravel, React, PostgreSQL, and Redis, featuring queues, automation, reporting, and automated tests.",
+          "Accounts payable and receivable, contacts, and financial indicators, with background jobs for reminders and period closing.",
         category: "Full stack system",
         roleSummary: "Full stack architecture and development",
         imageAlt:
@@ -264,9 +244,8 @@ export const enContent = {
               "Process alerts and financial closings asynchronously, including CSV generation and email delivery.",
           },
         ],
-        gallery: [
-          {
-            ...finora.gallery[0],
+        gallery: {
+          dashboard: {
             alt: "Finora dashboard with receivables, payables, pending items, and upcoming transactions",
             title: "Financial dashboard",
             description:
@@ -274,8 +253,7 @@ export const enContent = {
             objective:
               "Demonstrates how the system organizes financial indicators and due dates in a single operational view.",
           },
-          {
-            ...finora.gallery[1],
+          transactions: {
             alt: "Finora transactions screen with payable and receivable records, statuses, due dates, and linked contacts",
             title: "Transaction management",
             description:
@@ -283,8 +261,7 @@ export const enContent = {
             objective:
               "Demonstrates the core financial management flow, including statuses, amounts, due dates, and linked contacts.",
           },
-          {
-            ...finora.gallery[2],
+          "period-overview": {
             alt: "Finora period overview with date filters and consolidated open, settled, and overdue totals",
             title: "Period overview",
             description:
@@ -292,8 +269,7 @@ export const enContent = {
             objective:
               "Demonstrates date filtering, value consolidation, and the financial closing workflow for a selected period.",
           },
-          {
-            ...finora.gallery[3],
+          contacts: {
             alt: "Finora contacts screen for maintaining customers and suppliers",
             title: "Contact management",
             description:
@@ -301,8 +277,7 @@ export const enContent = {
             objective:
               "Demonstrates how customers and suppliers related to the system's transactions are organized.",
           },
-          {
-            ...finora.gallery[4],
+          login: {
             alt: "Finora authentication screen with email and password fields",
             title: "Authentication",
             description:
@@ -310,7 +285,7 @@ export const enContent = {
             objective:
               "Demonstrates secure entry into the SPA before financial resources become available.",
           },
-        ],
+        },
         architecture: {
           layers: [
             {
@@ -414,79 +389,181 @@ export const enContent = {
             "Relational persistence with PostgreSQL",
             "Redis, queues, and the Scheduler for automation",
             "Financial closings with CSV generation and email delivery",
-            "66 automated tests with 232 assertions",
+            "Reported test results of 66 automated tests and 232 assertions",
             "Reproducible Docker environment",
           ],
         },
       },
-      {
-        ...personalPortfolio,
-        subtitle: "Platform for presenting professional background, projects, and experience",
+      "professional-management-system": {
+        title: "Professional Management System",
+        subtitle: "Full stack system for managing professionals and contacts",
         description:
-          "A portfolio built from scratch to bring together experience, technologies, and case studies in an editorial, responsive experience designed to grow.",
+          "A full stack system for managing professionals and their contacts, with a Next.js interface, a Spring Boot REST API, and PostgreSQL. It includes JWT authentication, a dashboard, and a Docker setup for local development.",
         shortDescription:
-          "A responsive, data-driven portfolio created to present professional background, technology, and projects clearly.",
-        category: "Professional portfolio",
-        roleSummary: "Full stack design and development",
-        imageAlt: "Brayan Favarin personal portfolio presentation image",
+          "Manage professionals and their contacts with a dashboard and JWT authentication, using Next.js, Spring Boot, and PostgreSQL in a Docker environment.",
+        category: "Full stack system",
+        roleSummary: "Full stack architecture and development",
+        imageAlt:
+          "Professional Management System dashboard with an overview of the application",
         overview: {
           description:
-            "An independent platform for presenting professional background, technologies, experience, and projects with more context than a traditional resume.",
+            "Professional Management System is a full stack application that organizes professional and contact registration and lookup through an integrated frontend, backend, and database experience.",
           objective:
-            "Present professional information through a clear, accessible structure that is simple to update as new projects are completed.",
+            "Build a reliable flow for creating, finding, updating, and deleting records without duplication or inconsistent data.",
           context:
-            "The portfolio also serves as a lab for applying Next.js architecture, visual systems, SEO, responsiveness, and development best practices.",
+            "The project evolved from a management API into a full stack system. The repository includes Docker configurations for local development and testing, along with a reference production topology.",
+        },
+        demonstrates: [
+          { title: "Full stack architecture", description: "A clear separation between interface, business rules, and persistence keeps the solution cohesive and easy to evolve." },
+          { title: "Protected authentication", description: "A JWT-based access flow restricts the administrative area to authorized users." },
+          { title: "Domain modeling", description: "Professionals and contacts are organized with well-defined relationships, validations, and business rules." },
+          { title: "Docker environment", description: "A containerized setup makes system execution more reproducible across environments." },
+          { title: "Testing and continuous integration", description: "The GitHub Actions workflow runs backend and frontend tests, builds the application, and runs an end-to-end smoke test with Playwright." },
+          { title: "Production readiness", description: "Separate configurations for development, testing, and a reference production environment." },
+        ],
+        roles: [
+          { title: "Solution architecture", description: "Defined the integration between frontend, backend, database, and the responsibility boundaries of each layer." },
+          { title: "Interface development", description: "Built authentication, dashboard, listing, and registration screens with clear user flows." },
+          { title: "Backend and business rules", description: "Implemented endpoints, validations, DTOs, and consistent application responses." },
+          { title: "Persistence and documentation", description: "Modeled relational data in PostgreSQL and organized the API for documentation and ongoing maintenance." },
+        ],
+        features: [
+          { title: "User authentication", description: "Credential and JWT-protected access for the system's internal flows." },
+          { title: "Operational dashboard", description: "An initial overview that guides navigation and brings together important system information." },
+          { title: "Professional management", description: "List, search, create, update, and delete professional records." },
+          { title: "Contact management", description: "Professional-contact relationships keep information organized." },
+          { title: "Validation and consistent responses", description: "API rules reduce invalid data and make integration more predictable." },
+          { title: "Endpoint documentation", description: "A foundation for consulting and testing the resources exposed by the REST API." },
+        ],
+        gallery: {
+          login: { alt: "Professional Management System login screen", title: "Login", description: "A credential-based access flow into the system's administrative area.", objective: "Demonstrates authentication and protected access before navigating internal resources." },
+          dashboard: { alt: "Professional Management System dashboard", title: "Dashboard", description: "A consolidated view of totals, professional status, departments, roles, and recent records.", objective: "Demonstrates how organizational indicators are grouped to support an initial view of operations." },
+          professionals: { alt: "Professional list in the Professional Management System", title: "Professional list", description: "A table with search, filters for status, department, and role, ordering, and pagination.", objective: "Demonstrates scalable professional management for easier lookup, location, and status tracking." },
+          "create-professional": { alt: "Professional creation screen in the Professional Management System", title: "Create professional", description: "A form organized around personal data and organizational placement to register a new professional.", objective: "Demonstrates a clear creation flow that guides input and applies domain validation rules." },
+        },
+        architecture: {
+          layers: [
+            { name: "Next.js", description: "The system's interface, navigation, and user experience." },
+            { name: "Spring Boot", description: "REST API, business rules, authentication, and data access." },
+            { name: "PostgreSQL", description: "Relational persistence for professionals, contacts, and application data." },
+          ],
+          supportingItems: ["JWT", "Docker", "GitHub Actions", "Testing", "Production configuration"],
+        },
+        stack: [
+          { category: "frontend", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
+          { category: "backend", technologies: ["Java", "Spring Boot", "Spring Data JPA", "REST API"] },
+          { category: "database", technologies: ["PostgreSQL"] },
+          { category: "infrastructure", technologies: ["Docker", "Docker Compose", "JWT", "Deployment preparation"] },
+          { category: "quality", technologies: ["Swagger / OpenAPI", "Backend tests", "Vitest", "Playwright", "GitHub Actions"] },
+        ],
+        decisions: [
+          { title: "Clear layers", description: "Separation between controller, service, repository, entities, and DTOs keeps responsibilities clear." },
+          { title: "DTOs at API boundaries", description: "Transfer objects prevent coupling between the persistence model and public contracts." },
+          { title: "JWT-based authentication", description: "Tokens protect internal flows without exposing sensitive data in the interface." },
+          { title: "Reproducible environment", description: "Docker provides a more predictable local setup and supports future deployment evolution." },
+        ],
+        learnings: [
+          "Integrating frontend, backend, and database into a single application.",
+          "Modeling entity relationships and organizing business rules.",
+          "Building REST APIs with clearer contracts, validation, and error handling.",
+          "Planning a solution ready for documentation, testing, and continuous delivery.",
+        ],
+        result: {
+          description:
+            "The system combines an interface, an API, and a database for managing professionals and contacts, with authentication, a dashboard, and automated checks. The repository documents how to run it locally with Docker Compose.",
+          highlights: ["Frontend integrated with the backend", "Relational persistence with PostgreSQL", "Authentication and data management flows", "Repository tests and continuous integration"],
+        },
+      },
+      "portfolio-pessoal": {
+        title: "Professional Portfolio",
+        subtitle: "Bilingual professional portfolio with project case studies",
+        description:
+          "A portfolio built with Next.js, React, TypeScript, and Tailwind CSS to present professional experience and projects in Portuguese and English. The responsive site includes individual case studies, PDF resumes in both languages, and a contact form.",
+        shortDescription:
+          "A responsive portfolio in Portuguese and English with project case studies, PDF resumes, a contact form, and automated checks in GitHub Actions.",
+        category: "Professional portfolio",
+        roleSummary: "Full stack design and development",
+        imageAlt: "Portuguese portfolio homepage with a professional introduction and portrait in the hero",
+        openGraphImage: { alt: "Brayan Favarin’s portfolio sharing artwork", url: "/images/og/portfolio-brayan-favarin.png" },
+        overview: {
+          description: "The site presents experience, skills, and projects in Portuguese and English, using the same responsive components with localized content.",
+          objective: "Give recruiters and technology professionals direct access to professional experience, projects, and PDF resumes.",
+          context: "Project pages use typed data. Stable slugs and IDs link translations, and GitHub Actions runs lint, type checking, locale consistency checks, and the production build.",
         },
         demonstrates: [
           { title: "Data-driven architecture", description: "Content is separated from components so new projects do not require structural interface changes." },
           { title: "Responsive experience", description: "Layouts and components are designed to keep reading comfortable across different screen sizes." },
           { title: "Built-in accessibility", description: "Keyboard navigation, visible focus, semantics, and reduced motion were considered from the start." },
-          { title: "Foundation for growth", description: "Dynamic routes, per-project metadata, and a modular structure support the portfolio's evolution." },
+          { title: "Automated quality checks", description: "GitHub Actions runs lint, TypeScript, locale consistency checks, and the build on pull requests and pushes to main." },
         ],
         roles: [
           { title: "Product direction", description: "Defined the narrative, content hierarchy, and goals for each portfolio area." },
           { title: "Visual identity", description: "Created a dark editorial technology system with reusable tokens and moderate accent color usage." },
-          { title: "Frontend development", description: "Implemented the interface with Next.js App Router, TypeScript, Tailwind CSS, and reusable components." },
+          { title: "Frontend development", description: "Implemented the interface with the Next.js App Router, React, TypeScript, Tailwind CSS, and reusable components." },
           { title: "Quality and discovery", description: "Organized metadata, project pages, navigation, and content to support maintenance and future evolution." },
         ],
         features: [
-          { title: "Anchor navigation", description: "Direct access to the home page's main areas with keyboard support and a responsive menu." },
-          { title: "Dynamic case studies", description: "Individual pages generated from typed data to explore each project in depth." },
-          { title: "Modular sections", description: "Independent components for professional background, projects, technologies, and contact while preserving consistency." },
-          { title: "Integrated contact", description: "A secure form and alternative links make conversation more accessible to recruiters and partners." },
-          { title: "SEO and metadata", description: "Global and individual metadata improve presentation in search engines and shared links." },
-          { title: "Resume available", description: "A download action integrated into the portfolio without relying on external services." },
+          { title: "Anchor navigation", description: "Direct access to the main areas of the homepage, with keyboard support and a responsive menu." },
+          { title: "Individual case studies", description: "Project pages generated from typed data, with image galleries and links between case studies." },
+          { title: "Portuguese and English versions", description: "Localized routes and content, with a language switcher that opens the corresponding page." },
+          { title: "Integrated contact form", description: "A contact form with shared validation, Cloudflare Turnstile verification, and delivery through Resend." },
+          { title: "SEO and metadata", description: "Page-specific titles and descriptions, canonical URLs, hreflang, Open Graph, and a sitemap." },
+          { title: "PDF resumes in both languages", description: "The Portuguese and English homepages each offer a direct download of the corresponding PDF resume." },
         ],
-        gallery: [{ ...personalPortfolio.gallery[0], alt: "Brayan Favarin personal portfolio presentation image", title: "Portfolio identity", description: "A visual composition representing the project's personal brand and technical proposition.", objective: "Establish a recognizable, consistent professional presence in shares and site entry points." }],
+        gallery: {
+          projects: {
+            alt: "Project carousel featuring Finora with a preview of Professional Management System",
+            title: "Featured projects",
+            description: "Homepage carousel with Finora on the first slide, its technology stack, and a link to the case study.",
+            objective: "Show how the interface presents and prioritizes projects.",
+          },
+          skills: {
+            alt: "Portfolio skills catalog with five groups and highlighted technologies",
+            title: "Technical skills",
+            description: "The catalog groups skills into backend, frontend, databases, tools and DevOps, and development practices.",
+            objective: "Show how the core stack and complementary skills are organized.",
+          },
+          experience: {
+            alt: "Professional timeline with Cooperja, Mohawk Brasil, and Simples Dental",
+            title: "Professional timeline",
+            description: "Experience listed in reverse chronological order, with dates, responsibilities, and technologies.",
+            objective: "Show how the portfolio presents professional history and the context for each role.",
+          },
+          "finora-mobile": {
+            alt: "Start of the Finora case study on a mobile screen",
+            title: "Case study on mobile",
+            description: "The top of the Finora page, showing navigation, status, description, and a repository link.",
+            objective: "Show the case study’s information hierarchy on a narrow screen.",
+          },
+        },
         architecture: {
           layers: [
-            { name: "Next.js", description: "App Router, dynamic routes, rendering, and the performance foundation." },
-            { name: "Typed components and data", description: "A reusable interface connected to centralized content files." },
-            { name: "Deployment-ready hosting", description: "A structure ready to be published on a platform compatible with Next.js." },
+            { name: "Next.js App Router", description: "Localized routes, prerendered project pages, and a contact endpoint." },
+            { name: "React and typed content", description: "Responsive components shared across both languages, with content linked by stable keys." },
+            { name: "GitHub Actions", description: "Lint, type checking, consistency checks across localized records, and build validation." },
           ],
-          supportingItems: ["SEO", "Accessibility", "Secure contact form", "Resume", "Vercel-ready"],
+          supportingItems: ["SEO", "Accessibility", "Cloudflare Turnstile", "PDF resumes by language", "Vercel"],
         },
         stack: [
-          { category: "frontend", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
-          { category: "backend", technologies: ["Route Handlers", "Resend", "Zod"] },
+          { category: "frontend", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Motion"] },
+          { category: "backend", technologies: ["Route Handlers", "Zod", "Cloudflare Turnstile", "Resend"] },
           { category: "database", technologies: ["No database in this version"] },
-          { category: "infrastructure", technologies: ["Vercel", "Environment variables", "GitHub"] },
-          { category: "quality", technologies: ["ESLint", "TypeScript", "SEO", "Accessibility"] },
+          { category: "infrastructure", technologies: ["Vercel", "GitHub Actions", "Environment variables"] },
+          { category: "quality", technologies: ["ESLint", "TypeScript", "PT-BR and EN consistency checks", "Next.js build"] },
         ],
         decisions: [
           { title: "No ready-made template", description: "The interface was designed for this professional identity and content, without inheriting a generic theme's limitations." },
-          { title: "Data outside components", description: "Projects, experience, and technologies live in dedicated files to reduce repetition and simplify updates." },
+          { title: "Translations linked by stable identifiers", description: "Slugs and IDs keep project, gallery, experience, and skill translations linked to the right records when lists are reordered." },
           { title: "Server Components by default", description: "Interactivity is limited to the required points to preserve simplicity and performance." },
           { title: "Accessibility as a requirement", description: "Semantics, visible focus, and motion preferences are part of the implementation, not an afterthought." },
         ],
         learnings: ["Structuring a small, coherent design system for a real application.", "Using the App Router, dynamic routes, and Next.js metadata in a portfolio project.", "Balancing visual presence, performance, SEO, and accessibility.", "Creating a modular foundation for publishing new case studies."],
         result: {
-          description:
-            "The portfolio has become a complete professional platform that presents projects in depth and can keep evolving without losing visual consistency.",
-          highlights: ["A home page with a complete professional narrative", "Case studies generated from data", "Integrated contact, resume, and social links", "Foundation ready for new projects and publication"],
+          description: "A bilingual version of the portfolio is publicly accessible. Development continues in the repository, where GitHub Actions runs automated checks on changes.",
+          highlights: ["Professional presentation in Portuguese and English", "Individual case studies with navigation between projects", "Contact form and PDF resumes in both languages", "Translations linked by stable keys and checked in continuous integration"],
         },
       },
-    ],
+    }),
   },
   experiences: {
     labels: { current: "Current", context: "Context", competencies: "Demonstrated competencies", technologies: "Technologies", technologyList: "Technologies used at {company}", timeline: "Professional timeline" },
@@ -496,31 +573,115 @@ export const enContent = {
       description:
         "Practical experience in web application development, working on real projects with modern frontend, backend, and database technologies.",
     },
-    items: [
-      { ...mohawkExperience, role: "Development Intern", period: "Aug 2025 — Jan 2026", description: ["Contributed to interfaces and features for an internal business management system using Angular on the frontend and collaborating on Python backend integrations. Took part in feature evolution and maintenance of existing flows in a collaborative environment using Git, Docker, and PostgreSQL."], competencies: ["Frontend development", "Frontend-backend integration", "Teamwork", "Git version control", "Feature development"] },
-      { ...simplesDentalExperience, role: "Development Intern", period: "Jan 2025 — Aug 2025", description: ["Contributed to the development and maintenance of web applications with Spring Boot and Angular, supporting REST APIs, frontend-backend integration, data modeling, and the evolution of features in a collaborative environment."], competencies: ["Full stack development", "REST APIs", "Frontend-backend integration", "Data modeling", "Teamwork"] },
-    ],
+    items: localizeItems<Experience, ExperienceTranslation>(
+      "Experiences",
+      ptBrContent.experiences.items,
+      (experience) => experience.id,
+      {
+        cooperja: {
+          role: "Software Development Intern",
+          period: "Aug 2026 — Present",
+          description: [
+            "Develop and maintain enterprise web applications with PHP, Laravel, Blade, and Livewire, including frontend and backend integration via REST APIs.",
+            "Build an externally accessible web version of an enterprise document management system for viewing documents, with authentication and access control.",
+            "Configure, maintain, and reproduce development environments with Docker and Docker Compose, configure Nginx as a reverse proxy, and integrate services. Troubleshoot infrastructure and communication between applications, and contribute to application architecture and environment recovery testing.",
+          ],
+          competencies: ["Enterprise web development", "API integration", "Containerization", "Infrastructure troubleshooting", "Recovery testing"],
+        },
+        "mohawk-brasil": {
+          role: "Software Development Intern",
+          period: "Aug 2025 — Jan 2026",
+          description: [
+            "Developed and maintained interfaces and reusable components with Angular and TypeScript for an enterprise system. Organized application workflows and integrated the frontend with backend services written in Python. Contributed to usability and user experience improvements, took part in technical meetings, and used Git for version control.",
+          ],
+          competencies: ["Frontend development", "Reusable components", "Frontend-backend integration", "Usability", "Git version control"],
+        },
+        "simples-dental": {
+          role: "Software Development Intern",
+          period: "Jan 2025 — Aug 2025",
+          description: [
+            "Developed and maintained web application features, implementing business rules with Java and Spring Boot and building interfaces with Angular and TypeScript. Integrated the frontend and backend via REST APIs, fixed bugs, improved features alongside the development team, and took part in Scrum meetings.",
+          ],
+          competencies: ["Full stack development", "Business rules", "REST APIs", "Application maintenance", "Scrum"],
+        },
+      } satisfies Record<(typeof ptBrContent.experiences.items)[number]["id"], ExperienceTranslation>,
+      (experience, copy) => ({ ...experience, ...copy }),
+    ),
   },
   technologies: {
     section: { eyebrow: "04 / Technologies", title: "Tools I use to turn ideas into applications.", description: "Technologies, tools, and practices used to build complete applications — from architecture and backend to frontend, databases, and production preparation." },
-    focusDescription: "Technologies marked as Focus form the core of my main stack and are used in most projects.",
+    focusDescription: "Technologies marked as Focus are part of my core development stack.",
     practicesDescription: "Principles that guide how I organize and develop solutions.",
-    groups: [
-      { ...backend, label: "Backend", items: [{ ...backend.items[0], description: "Primary backend language for REST API development." }, { ...backend.items[1], description: "Framework used to build scalable Java applications." }, ...backend.items.slice(2)] },
-      { ...frontend, label: "Frontend", items: [{ ...frontend.items[0], description: "Primary framework for modern web interfaces." }, ...frontend.items.slice(1, 4), { ...frontend.items[4], description: "Language used to build robust, well-structured frontend applications." }, ...frontend.items.slice(5)] },
-      { ...database, label: "Databases", items: [{ ...database.items[0], description: "The relational database used in most projects." }, ...database.items.slice(1)] },
-      { ...tools, label: "Tools and DevOps", items: [{ ...tools.items[0], description: "Code versioning and collaboration in a team." }, tools.items[1], { ...tools.items[2], description: "Containerization and consistent preparation for production." }, ...tools.items.slice(3)] },
-      { ...practices, label: "Practices", items: [
-        { ...practices.items[0], name: "Responsive development" },
-        { ...practices.items[1], name: "Frontend-backend integration" },
-        { ...practices.items[2], name: "Code versioning" },
-        { ...practices.items[3], name: "Component organization" },
-        { ...practices.items[4], name: "Business rules" },
-        { ...practices.items[5], name: "REST APIs" },
-        { ...practices.items[6], name: "Teamwork" },
-        { ...practices.items[7], name: "Agile methodologies" },
-      ] },
-    ],
+    groups: localizeItems<TechnologyGroup, TechnologyGroupTranslation>(
+      "Technology groups",
+      ptBrContent.technologies.groups,
+      (group) => group.category,
+      {
+        backend: {
+          label: "Backend",
+          items: {
+            java: { description: "Primary backend language for REST API development." },
+            "spring-boot": { description: "Framework used to build scalable Java applications." },
+            php: { description: "Language used to develop and maintain web applications." },
+            laravel: { description: "Framework used to build web applications and REST APIs." },
+            nodejs: {},
+            "rest-apis": {},
+          },
+        },
+        frontend: {
+          label: "Frontend",
+          items: {
+            angular: { description: "Primary framework for modern web interfaces." },
+            react: { description: "Library for building interfaces with reusable components." },
+            nextjs: {},
+            typescript: { description: "Language used to build robust, well-structured frontend applications." },
+            javascript: {},
+            html: {},
+            css: {},
+            livewire: {},
+          },
+        },
+        database: {
+          label: "Databases",
+          items: {
+            postgresql: { description: "Relational database used in full stack applications and projects." },
+            mysql: { description: "Relational database used in enterprise web applications." },
+            mongodb: {},
+            redis: {},
+          },
+        },
+        tools: {
+          label: "Tools and DevOps",
+          items: {
+            git: { description: "Code versioning and collaboration in a team." },
+            docker: { description: "Containerization and consistent preparation for production." },
+            "docker-compose": {},
+            linux: {},
+            nginx: {},
+          },
+        },
+        practices: {
+          label: "Development practices",
+          items: {
+            "layered-architecture": { name: "Software Architecture" },
+            "component-organization": { name: "Component-based development" },
+            "automated-testing": { name: "Automated Testing" },
+            "agile-methodologies": {},
+          },
+        },
+      } satisfies Record<TechnologyGroup["category"], TechnologyGroupTranslation>,
+      (group, { label, items }) => ({
+        ...group,
+        label,
+        items: localizeItems<Technology, TechnologyTranslation>(
+          "Technologies in " + group.category,
+          group.items,
+          (technology) => technology.id,
+          items,
+          (technology, copy) => ({ ...technology, ...copy }),
+        ),
+      }),
+    ),
   },
   contact: {
     eyebrow: "05 / Contact",
@@ -549,9 +710,9 @@ export const enContent = {
     languageSwitcher: { label: "Choose language", localeLabels: { "pt-BR": "PT", en: "EN" } },
     hero: { projects: "View projects", resume: "Download Resume", panelFile: "delivery.flow", panelActive: "in focus", panelFrom: "idea", panelTo: "quality software" },
     footer: { builtWith: "Built with Next.js, TypeScript, and Tailwind CSS.", copyright: "© 2026 {name}.", backToTop: "Back to top" },
-    project: { statusPrefix: "Status: ", statusLabels: { completed: "Completed", "in-development": "In development", "in-evolution": "In evolution", planned: "Planned" }, stackCategories: { frontend: "Frontend", backend: "Backend", database: "Database", infrastructure: "Infrastructure", quality: "Quality" }, breadcrumb: { label: "Breadcrumb", home: "Home", projects: "Projects" }, card: { caseStudy: "Case study", code: "GitHub", deploy: "Deploy" }, overview: { title: "Overview", heading: "The project in perspective.", objective: "Objective", context: "Context", projectType: "Project type", role: "Role", status: "Status", year: "Year" }, sections: ["What this project demonstrates", "My role", "Features", "Gallery", "Architecture", "Technical stack", "Technical decisions", "Learnings", "Result", "Links"], gallery: { title: "Gallery", description: "Interfaces and visual records that help explain the project's experience and primary flows.", objective: "Objective:" }, architectureSupportingItems: "Supporting elements", links: { availableDescription: "Explore the public resources available to learn more about the project.", unavailableDescription: "Public links for this project will be added when they are available.", deploy: "View deployment", code: "GitHub", documentation: "Documentation" }, navigation: { returnToProjects: "Back to projects", previous: "Previous project", next: "Next project", previousProject: "Previous project", nextProject: "Next project" }, contact: { eyebrow: "Next step", button: "Get in touch" } },
+    project: { statusPrefix: "Status: ", statusLabels: { completed: "Completed", published: "Published", "in-development": "In development", "in-evolution": "In evolution", planned: "Planned" }, stackCategories: { frontend: "Frontend", backend: "Backend", database: "Database", infrastructure: "Infrastructure", quality: "Quality" }, breadcrumb: { label: "Breadcrumb", home: "Home", projects: "Projects" }, card: { caseStudy: "Case study", code: "GitHub", deploy: "Deploy" }, overview: { title: "Overview", heading: "The project in perspective.", objective: "Objective", context: "Context", projectType: "Project type", role: "Role", status: "Status", year: "Year" }, sections: ["What this project demonstrates", "My role", "Features", "Gallery", "Architecture", "Technical stack", "Technical decisions", "Learnings", "Result", "Links"], gallery: { title: "Gallery", description: "Interfaces and visual records that help explain the project's experience and primary flows.", objective: "Objective:", openImage: "Open full-size image (new tab)" }, architectureFlowLabel: "Main architecture flow", architectureSupportingItems: "Supporting elements", links: { availableDescription: "Explore the public resources available to learn more about the project.", unavailableDescription: "Public links for this project will be added when they are available.", deploy: "View deployment", code: "GitHub", documentation: "Documentation" }, navigation: { returnToProjects: "Back to projects", previous: "Previous project", next: "Next project", previousProject: "Previous project", nextProject: "Next project" }, contact: { eyebrow: "Next step", button: "Get in touch" } },
     socialLinksLabel: "Social links",
-    technology: { focus: "Focus", primary: "Core stack", complementary: "Complementary technologies", primaryPrefix: "Core technology:", practices: "Practices" },
+    technology: { focus: "Focus", primary: "Core stack", complementary: "Complementary technologies", primaryPrefix: "Core technology:", practices: "Development practices" },
     notFound: { eyebrow: "404 / Page not found", title: "Page not found.", description: "The content you tried to access does not exist or has been moved.", home: "Back to home", projects: "View projects" },
   },
 } as const satisfies LocaleContent;

@@ -62,16 +62,38 @@ async function verifyTurnstileToken(token: string): Promise<"invalid" | "unavail
 
 export async function POST(request: Request) {
   const fallbackContent = getLocaleContentFromUnknown(undefined);
-  const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
-  if (!contentType.includes("application/json")) return jsonResponse({ success: false, message: fallbackContent.contact.form.feedback.processingError }, 415);
+  const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+  const processingError = { success: false, message: fallbackContent.contact.form.feedback.processingError };
+  if (contentType !== "application/json") return jsonResponse(processingError, 415);
 
+  if (Number(request.headers.get("content-length")) > MAX_REQUEST_BYTES) return jsonResponse(processingError, 413);
+  if (!request.body) return jsonResponse(processingError, 400);
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
   let payload: unknown;
+
   try {
-    const rawBody = await request.text();
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) return jsonResponse({ success: false, message: fallbackContent.contact.form.feedback.processingError }, 413);
-    payload = JSON.parse(rawBody) as unknown;
+    let bytes = 0;
+    let rawBody = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      bytes += value.byteLength;
+      if (bytes > MAX_REQUEST_BYTES) {
+        void reader.cancel().catch(() => undefined);
+        return jsonResponse(processingError, 413);
+      }
+
+      rawBody += decoder.decode(value, { stream: true });
+    }
+    payload = JSON.parse(rawBody + decoder.decode()) as unknown;
   } catch {
-    return jsonResponse({ success: false, message: fallbackContent.contact.form.feedback.processingError }, 400);
+    void reader.cancel().catch(() => undefined);
+    return jsonResponse(processingError, 400);
+  } finally {
+    reader.releaseLock();
   }
 
   const locale = typeof payload === "object" && payload !== null && "locale" in payload ? payload.locale : undefined;
@@ -81,12 +103,12 @@ export async function POST(request: Request) {
   const turnstileToken = getStringProperty(payload, "turnstileToken")?.trim();
   if (!turnstileToken) return jsonResponse({ success: false, message: content.contact.form.turnstile.pending }, 400);
 
+  const validation = getContactFormSchema(content.contact.form).safeParse(payload);
+  if (!validation.success) return jsonResponse({ success: false, message: content.contact.form.feedback.invalidFields, fieldErrors: getContactFieldErrors(validation.error) }, 400);
+
   const turnstileVerification = await verifyTurnstileToken(turnstileToken);
   if (turnstileVerification === "unavailable") return jsonResponse({ success: false, message: content.contact.form.turnstile.unavailable }, 503);
   if (turnstileVerification === "invalid") return jsonResponse({ success: false, message: content.contact.form.turnstile.failed }, 403);
-
-  const validation = getContactFormSchema(content.contact.form).safeParse(payload);
-  if (!validation.success) return jsonResponse({ success: false, message: content.contact.form.feedback.invalidFields, fieldErrors: getContactFieldErrors(validation.error) }, 400);
 
   const { name, email, message } = validation.data;
 

@@ -1,7 +1,7 @@
 # Portfolio V2 — Hero
 
 **Status:** especificação atual do Hero.
-**Atualizada em:** 2026-08-28.
+**Atualizada em:** 2026-12-07.
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ A leitura ocorre nesta ordem:
 4. mensagem dinâmica;
 5. ações principais;
 6. disponibilidade;
-7. painel técnico ou foto opcional.
+7. foto profissional, com painel técnico disponível pela configuração.
 
 O nome é o elemento textual de maior destaque e nunca participa da animação. O
 cargo permanece fixo.
@@ -66,26 +66,25 @@ Planejando soluções. permanece estática e compreensível.
 As ações principais são:
 
 - Ver projetos;
-- Baixar currículo, somente quando o currículo estiver habilitado na
-  configuração.
+- Baixar currículo no idioma da página. Os dois PDFs aprovados estão integrados
+  e habilitados na configuração.
 
 A disponibilidade para oportunidades permanece visível, mas secundária à
 hierarquia de nome, cargo e proposta. Todos os controles devem ter foco visível
 e funcionar por teclado.
 
-## Foto opcional e painel técnico
+## Foto profissional e painel técnico
 
-A foto é controlada por configuração centralizada:
+A imagem `public/images/profile/brayan-favarin.jpeg` está habilitada em
+`siteConfig.photo`. A configuração central controla a exibição da foto e os
+textos alternativos em português e inglês.
 
 - quando desabilitada, o Hero renderiza o painel técnico e não reserva espaço
   vazio;
-- quando habilitada, a foto é carregada com Next/Image, com alt configurado e
-  sem superar o conteúdo textual;
+- quando habilitada, a foto é carregada pelo Next/Image, preservando as
+  proporções no enquadramento;
 - o painel técnico representa planejamento, arquitetura, desenvolvimento e
   qualidade, preservando a identidade dark editorial.
-
-Não criar foto fictícia. A futura imagem deve ser incluída em
-public/images/profile/ e habilitada somente quando estiver pronta.
 
 ## Responsividade
 
@@ -102,7 +101,7 @@ reservada para uma foto desabilitada.
 - A mensagem dinâmica não contém informação exclusiva da animação.
 - Preferência por redução de movimento é respeitada.
 - O conteúdo essencial é legível sem JavaScript.
-- Foto futura utiliza alt descritivo e Next/Image.
+- A foto profissional usa Next/Image e texto alternativo localizado.
 - A animação fica isolada em um componente cliente pequeno, evitando hidratação
   desnecessária do restante do Hero.
 

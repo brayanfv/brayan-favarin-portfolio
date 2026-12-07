@@ -46,15 +46,26 @@ export function HeroSection({ content, locale }: HeroSectionProps) {
           </p>
         </div>
         <div className="mx-auto w-full max-w-md">
-          {siteConfig.photo.enabled ? <ProfilePhoto /> : <TechnicalPanel content={content} />}
+          {siteConfig.photo.enabled ? <ProfilePhoto locale={locale} /> : <TechnicalPanel content={content} />}
         </div>
       </Container>
     </section>
   );
 }
 
-function ProfilePhoto() {
-  return <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_80px_rgb(0_0_0/0.35)]"><Image alt={siteConfig.photo.alt} className="object-cover" height={800} priority sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" src={siteConfig.photo.src} width={640} /></div>;
+function ProfilePhoto({ locale }: { locale: Locale }) {
+  return (
+    <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_80px_rgb(0_0_0/0.35)]">
+      <Image
+        alt={siteConfig.photo.alt[locale]}
+        className="object-cover object-bottom"
+        fill
+        loading="eager"
+        sizes="(min-width: 75rem) 25.5rem, (min-width: 64rem) calc(37.5vw - 2.625rem), (min-width: 30.5rem) 28rem, calc(100vw - 2.5rem)"
+        src={siteConfig.photo.src}
+      />
+    </div>
+  );
 }
 
 function TechnicalPanel({ content }: { content: LocaleContent }) {

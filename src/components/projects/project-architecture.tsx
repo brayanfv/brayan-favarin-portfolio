@@ -12,7 +12,7 @@ interface ProjectArchitectureProps {
 export function ProjectArchitecture({ architecture, content }: ProjectArchitectureProps) {
   return (
     <div>
-      <ol aria-label="Fluxo principal da arquitetura" className="max-w-xl">
+      <ol aria-label={content.ui.project.architectureFlowLabel} className="max-w-xl">
         {architecture.layers.map((layer, index) => (
           <li key={layer.name}>
             <div className="rounded-xl border border-border bg-card p-5">

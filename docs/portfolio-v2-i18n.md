@@ -54,5 +54,15 @@ Os layouts raiz também definem corretamente `lang="pt-BR"` e `lang="en"`.
 
 Para adicionar um idioma, inclua seu identificador em `config.ts`, o conteúdo
 tipado completo em `src/i18n/`, os caminhos em `routing.ts` e os adaptadores de
-rota necessários. Ao adicionar ou modificar um projeto, mantenha os mesmos
-slugs nas duas traduções e execute lint, TypeScript e build.
+rota necessários.
+
+Para cadastrar um projeto, uma experiência ou uma competência, adicione o
+registro em `pt-br.ts` e a tradução da mesma chave em `en.ts`. A lista em
+português fornece a ordem base e os campos compartilhados. As chaves são o
+slug do projeto, o ID da experiência, o ID da imagem dentro da galeria e a
+categoria do grupo com o ID da competência dentro dele. Use `{}` para
+competências cujo nome e descrição podem ser compartilhados.
+
+Execute `npm run check:i18n` para detectar identificadores duplicados,
+traduções ausentes e chaves sem registro correspondente. O workflow de
+qualidade executa essa verificação junto com lint, TypeScript e build.
