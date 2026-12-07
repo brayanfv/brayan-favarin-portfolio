@@ -1,7 +1,7 @@
 # Portfolio V2 — Especificação de Projetos
 
 **Status:** fonte canônica para a seção de Projetos e estudos de caso.
-**Atualizada em:** 2026-10-07.
+**Atualizada em:** 2026-12-07.
 **Origem:** consolida o antigo Blueprint e a Specification de Projetos V2.
 
 ## Objetivo
@@ -44,6 +44,9 @@ Hero global, Navbar, Footer, Sobre, Experiência, Tecnologias, Contato e SEO
 global possuem documentação própria.
 
 ## Home
+
+O carrossel exibe Finora como slide inicial, seguido de Professional Management
+System e Portfólio Profissional. A ordem é compartilhada pelos dois idiomas.
 
 Todos os cards usam a mesma hierarquia e o mesmo tamanho visual. A relevância
 vem da qualidade do conteúdo, não de tratamento especial de layout.
@@ -110,7 +113,7 @@ aplicável, **gallery** no objeto correspondente dos dicionários em
 
 ## Professional Management System
 
-É o principal case técnico atual.
+É o segundo estudo de caso na ordem de apresentação.
 
 - **Nome oficial:** Professional Management System.
 - **Resumo:** sistema full stack de gestão de profissionais e contatos, com
@@ -131,8 +134,8 @@ itens sejam descritos com precisão e não sugiram um deploy público inexistent
 
 ## Finora
 
-É o segundo estudo de caso publicado e apresenta uma aplicação completa de
-gestão financeira.
+É o principal estudo de caso e o slide inicial do carrossel. Apresenta uma
+aplicação de gestão financeira.
 
 - **Nome oficial:** Finora.
 - **Resumo:** sistema full stack para gestão de contas a pagar e receber,
@@ -154,15 +157,18 @@ organizada em Frontend, Backend, Banco, Infraestrutura e Qualidade, destacando
 processamento assíncrono, idempotência e testes sem alterar o foco tecnológico
 global do portfólio.
 
-## Portfólio Pessoal
+## Portfólio Profissional
 
-O próprio portfólio também possui estudo de caso e segue a mesma estrutura. Ele
-deve comunicar arquitetura orientada a dados, SEO, acessibilidade,
-responsividade, performance e manutenção.
+É o terceiro estudo de caso. Apresenta o site bilíngue, o conteúdo associado
+por slugs e IDs, a responsividade, o SEO, a implementação do formulário, os
+currículos aprovados em português e inglês e a validação contínua pelo GitHub
+Actions. O status publicado descreve a existência de uma versão pública.
 
-Enquanto capturas reais próprias não estiverem disponíveis, a arte Open Graph
-pode representar o projeto. Quando houver telas aprovadas, priorize imagens de
-Hero, homepage, Projetos e Contato.
+O estudo utiliza uma captura real do Hero com a foto profissional como capa. A
+galeria mostra o carrossel de projetos, as competências, a linha do tempo e o
+estudo de caso do Finora em tela móvel. As cinco capturas estão em
+`public/images/projects/portfolio-pessoal/`. A arte Open Graph permanece
+associada ao compartilhamento social.
 
 ## ListaSmart
 
@@ -173,8 +179,7 @@ estruturais.
 
 ## Responsividade
 
-- **Desktop:** grade de múltiplas colunas na Home e leitura confortável nos
-  estudos de caso.
+- **Desktop:** carrossel na Home e leitura confortável nos estudos de caso.
 - **Tablet:** adaptação proporcional, sem comprimir cards, galeria ou conteúdo.
 - **Mobile:** uma coluna, botões acessíveis, imagens preservadas e nenhuma
   informação perdida.

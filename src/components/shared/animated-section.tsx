@@ -21,14 +21,14 @@ export function AnimatedSection({
   return (
     <motion.div
       className={joinClassNames(className)}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+      initial={false}
       transition={{
-        delay: shouldReduceMotion ? 0 : delay,
+        delay,
         duration: 0.35,
         ease: "easeOut",
       }}
       viewport={{ amount: 0.2, once: true }}
-      whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+      whileInView={shouldReduceMotion ? undefined : { y: [18, 0] }}
     >
       {children}
     </motion.div>

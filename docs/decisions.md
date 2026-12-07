@@ -15,22 +15,25 @@ Identidade, URL base, dados sociais, contato, SEO e currículo ficam em
 ## Imagens de projetos substituíveis
 
 O Professional Management System utiliza capturas reais locais com `next/image`.
-O Portfólio Pessoal usa temporariamente a arte Open Graph como representação
-visual. Novas capturas entram em `public/images/projects/<slug>/` e são
-referenciadas pelo objeto correspondente em `projects.ts`, sem exigir mudança de
-layout.
+A arte Open Graph serviu como capa provisória do Portfólio Profissional. O estudo
+agora usa capturas da interface na capa e na galeria. A arte Open Graph continua
+associada ao compartilhamento social. Novas capturas entram em
+`public/images/projects/<slug>/` e são referenciadas no registro correspondente
+em `src/i18n/`.
 
 ## SEO sem dependências externas
 
 A imagem Open Graph é local, o ícone é gerado pelo App Router e sitemap e robots
-derivam de `siteConfig`. Páginas de projeto usam a arte global como fallback
-quando ainda não há uma imagem própria.
+derivam de `siteConfig`. Páginas de projeto podem definir uma imagem social
+própria ou usar a imagem principal do estudo. O Portfólio Profissional preserva
+a arte global como imagem social.
 
 ## Currículo com ativação explícita
 
 O caminho do PDF é estável, mas o botão depende de `resume.enabled`. Essa flag
 evita verificações frágeis do sistema de arquivos em runtime e impede links
-quebrados enquanto o documento não existe.
+quebrados enquanto o documento não existe. Os PDFs aprovados em português e
+em inglês estão integrados e habilitados nos caminhos públicos existentes.
 
 ## ListaSmart pendente de conteúdo
 
@@ -72,7 +75,9 @@ projetos. O Blueprint fundacional permanece como referência histórica.
 
 A mensagem dinâmica do Hero é um Client Component isolado. Ela usa digitação e
 cursor discretos apenas nessa área; nome, cargo e proposta permanecem fixos.
-Com `prefers-reduced-motion`, a mensagem inicial é exibida sem animação.
+Com `prefers-reduced-motion`, a mensagem inicial é exibida sem animação. A foto
+profissional está habilitada pela configuração central, com texto alternativo
+por idioma. O painel técnico permanece disponível como alternativa.
 
 ## Documentação e histórico centralizados
 

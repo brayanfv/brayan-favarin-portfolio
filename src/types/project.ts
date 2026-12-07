@@ -1,5 +1,6 @@
 export type ProjectStatus =
   | "completed"
+  | "published"
   | "in-development"
   | "in-evolution"
   | "planned";
@@ -17,7 +18,9 @@ export interface ProjectContentItem {
 }
 
 export interface ProjectGalleryItem {
+  id: string;
   src: string;
+  dimensions?: { width: number; height: number };
   alt: string;
   title: string;
   description: string;
@@ -63,6 +66,7 @@ export interface Project {
   documentationUrl?: string;
   image: string;
   imageAlt: string;
+  openGraphImage?: { alt: string; url: string };
   heroImageEmphasis?: boolean;
   year: string;
   category: string;

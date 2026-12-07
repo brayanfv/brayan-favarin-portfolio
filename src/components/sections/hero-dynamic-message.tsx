@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 interface HeroDynamicMessageProps {
   fallbackMessage: string;
@@ -11,17 +11,28 @@ interface HeroDynamicMessageProps {
 const typingDelay = 58;
 const pauseDuration = 2000;
 const deletingDelay = 36;
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const preference = window.matchMedia(reducedMotionQuery);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
+}
 
 export function HeroDynamicMessage({
   fallbackMessage,
   messages,
 }: HeroDynamicMessageProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [displayedLength, setDisplayedLength] = useState(0);
+  const [displayedLength, setDisplayedLength] = useState(() => (messages[0] ?? fallbackMessage).length);
   const [phase, setPhase] = useState<"typing" | "pausing" | "deleting">(
-    "typing",
+    "pausing",
   );
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => true,
+  );
   const currentMessage = messages[currentIndex] ?? fallbackMessage;
   const displayedMessage = currentMessage.slice(0, displayedLength);
 
@@ -99,7 +110,6 @@ export function HeroDynamicMessage({
       aria-label={currentMessage}
       className="min-h-8 whitespace-nowrap text-lg leading-8 font-semibold text-foreground sm:text-xl"
     >
-      <noscript>{fallbackMessage}</noscript>
       <span aria-hidden="true">{displayedMessage}</span>
       <motion.span
         animate={{ opacity: [1, 0, 1] }}

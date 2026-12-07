@@ -6,6 +6,7 @@ export type TechnologyCategory =
   | "tools";
 
 export interface Technology {
+  id: string;
   name: string;
   category: TechnologyCategory;
   icon?: string;

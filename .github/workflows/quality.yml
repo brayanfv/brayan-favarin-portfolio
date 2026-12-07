@@ -30,6 +30,9 @@ jobs:
       - name: Check types
         run: npx tsc --noEmit
 
+      - name: Check locale consistency
+        run: npm run check:i18n
+
       - name: Build production application
         run: npm run build
 

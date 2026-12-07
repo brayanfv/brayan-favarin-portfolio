@@ -13,6 +13,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const project = getProjectBySlug("pt-BR", slug);
   if (!project) notFound();
-  return createMetadata({ locale: "pt-BR", title: project.title, description: project.shortDescription, path: getProjectPath("pt-BR", slug), image: { alt: project.imageAlt, url: project.image }, alternatePaths: { "pt-BR": getProjectPath("pt-BR", slug), en: getProjectPath("en", slug) } });
+  return createMetadata({ locale: "pt-BR", title: project.title, description: project.shortDescription, path: getProjectPath("pt-BR", slug), image: project.openGraphImage ?? { alt: project.imageAlt, url: project.image }, alternatePaths: { "pt-BR": getProjectPath("pt-BR", slug), en: getProjectPath("en", slug) } });
 }
 export default async function PortugueseProjectPage({ params }: PageProps) { return <ProjectPage locale="pt-BR" slug={(await params).slug} />; }

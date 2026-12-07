@@ -323,10 +323,10 @@ export function ProjectCarousel({
               aria-roledescription="slide"
               className={joinClassNames(
                 styles.slide,
-                "snap-center transition-[opacity,transform] duration-300 motion-reduce:transform-none motion-reduce:transition-none",
+                "snap-center transition-transform duration-300 motion-reduce:transform-none motion-reduce:transition-none",
                 isActive
-                  ? "scale-100 opacity-100"
-                  : "scale-[0.94] cursor-pointer opacity-55",
+                  ? "scale-100"
+                  : "scale-[0.94] cursor-pointer [&_img]:opacity-55",
               )}
               key={item.id}
               onClickCapture={(event) => handleSlideClick(event, index)}

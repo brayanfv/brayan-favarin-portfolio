@@ -66,11 +66,12 @@ export interface ExperienceCopy {
 }
 
 export interface ProjectCopy {
+  architectureFlowLabel: string;
   architectureSupportingItems: string;
   breadcrumb: { home: string; label: string; projects: string };
   card: { caseStudy: string; code: string; deploy: string };
   contact: { button: string; eyebrow: string };
-  gallery: { description: string; objective: string; title: string };
+  gallery: { description: string; objective: string; title: string; openImage: string };
   links: {
     availableDescription: string;
     code: string;
